@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Micro Blogging App - Colorful</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    body {
+      background: linear-gradient(135deg, #7b2ff7, #f107a3);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #fff;
+      min-height: 100vh;
+      padding-top: 80px;
+    }
+
+    .navbar {
+      background: #1a1a2e !important;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+    }
+
+    .navbar-brand {
+      font-weight: 900;
+      font-size: 1.75rem;
+      letter-spacing: 2px;
+      color: #f9a825 !important;
+      text-shadow: 0 0 8px #f9a825;
+    }
+
+    .nav-link {
+      color: #c5cae9 !important;
+      font-weight: 600;
+      transition: color 0.3s ease;
+    }
+
+    .nav-link:hover {
+      color: #f9a825 !important;
+      text-shadow: 0 0 8px #f9a825;
+    }
+
+    .container {
+      max-width: 600px;
+    }
+
+    .post-card {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 15px;
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 20px;
+      margin-bottom: 20px;
+      color: #fff;
+    }
+
+    .post-card h5 {
+      color: #f9a825;
+      font-weight: 700;
+      text-shadow: 0 0 6px #f9a825;
+    }
+
+    textarea.post-textarea {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      padding: 12px;
+      font-size: 1rem;
+      box-shadow: inset 0 0 10px #f9a825;
+      resize: none;
+      transition: background 0.3s ease;
+    }
+
+    textarea.post-textarea::placeholder {
+      color: #ffd95b;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+
+    textarea.post-textarea:focus {
+      background: rgba(255, 255, 255, 0.4);
+      outline: none;
+      box-shadow: inset 0 0 15px #f9a825;
+    }
+
+    button.btn-primary {
+      background: #f9a825;
+      border: none;
+      font-weight: 700;
+      box-shadow: 0 0 15px #f9a825;
+      transition: background 0.3s ease;
+      color: #1a1a2e;
+    }
+
+    button.btn-primary:hover {
+      background: #ffd95b;
+      box-shadow: 0 0 25px #ffd95b;
+      color: #1a1a2e;
+    }
+
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+
+    .btn-secondary {
+      background: #3f51b5;
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 0 10px #3f51b5;
+      transition: background 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #6573c3;
+      box-shadow: 0 0 20px #6573c3;
+    }
+
+    #postDisplay h6 {
+      color: #ffd95b;
+      font-weight: 700;
+      text-shadow: 0 0 6px #ffd95b;
+      margin-bottom: 10px;
+    }
+
+    #postDisplay p {
+      font-size: 1.1rem;
+      line-height: 1.5;
+      color: #fff;
+      text-shadow: 0 0 5px rgba(0,0,0,0.6);
+    }
+
+    #postDisplay small.text-muted {
+      color: #ffeb99 !important;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg fixed-top">
+    <div class="container">
+      <a class="navbar-brand" href="#">MicroBlog</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="#">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#">Profile</a></li>
+          <li class="nav-item"><a class="nav-link" href="#">Logout</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="post-card">
+      <h5>Create a Post</h5>
+      <textarea class="form-control post-textarea mb-3" rows="3" placeholder="What's on your mind?" id="newPost"></textarea>
+      <button class="btn btn-primary w-100 mb-2" onclick="addPost()">Post</button>
+    </div>
+
+    <div class="post-card" id="postDisplay"></div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="prevPost()">Previous</button>
+      <button class="btn btn-secondary" onclick="nextPost()">Next</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    let posts = [
+      {author: "Sandhiya B", time: "2 hours ago", content: "Hello world! This is my first micro-blog post."},
+      {author: "Sandhiya B", time: "1 day ago", content: "Learning web development is fun! 🚀"}
+    ];
+
+    let currentIndex = 0;
+
+    function displayPost(index) {
+      const postDiv = document.getElementById("postDisplay");
+      if(posts.length === 0){
+        postDiv.innerHTML = "<p>No posts available.</p>";
+        return;
+      }
+      const post = posts[index];
+      postDiv.innerHTML = `<h6><strong>${post.author}</strong> <small class="text-muted">${post.time}</small></h6>
+                           <p>${post.content}</p>`;
+    }
+
+    displayPost(currentIndex);
+
+    function nextPost() {
+      if(posts.length === 0) return;
+      currentIndex = (currentIndex + 1) % posts.length;
+      displayPost(currentIndex);
+    }
+
+    function prevPost() {
+      if(posts.length === 0) return;
+      currentIndex = (currentIndex - 1 + posts.length) % posts.length;
+      displayPost(currentIndex);
+    }
+
+    function addPost() {
+      const newPostContent = document.getElementById("newPost").value.trim();
+      if(newPostContent === "") return alert("Post cannot be empty!");
+      const newPost = {
+        author: "Sandhiya B",
+        time: "Just now",
+        content: newPostContent
+      };
+      posts.unshift(newPost);
+      currentIndex = 0;
+      displayPost(currentIndex);
+      document.getElementById("newPost").value = "";
+    }
+  </script>
+</body>
+</html>
